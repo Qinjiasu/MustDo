@@ -4,7 +4,6 @@ import UIKit
 /// 系统相机：拍一张照片后把 UIImage 交回给 ProofSheet。
 struct CameraPicker: UIViewControllerRepresentable {
     var onImage: (UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -32,11 +31,11 @@ struct CameraPicker: UIViewControllerRepresentable {
             if let image = info[.originalImage] as? UIImage {
                 parent.onImage(image)
             }
-            parent.dismiss()
+            picker.dismiss(animated: true)
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            parent.dismiss()
+            picker.dismiss(animated: true)
         }
     }
 }

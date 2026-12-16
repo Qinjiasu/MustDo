@@ -62,9 +62,9 @@ struct ProofSheet: View {
         }
         .photosPicker(isPresented: $showLibrary, selection: $pickerItem, matching: .images, photoLibrary: .shared())
         .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker { image in
+            CameraPicker(onImage: { image in
                 handlePickedImage(image)
-            }
+            })
             .ignoresSafeArea()
         }
         .onChange(of: pickerItem) { _, newItem in
