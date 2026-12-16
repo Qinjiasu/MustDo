@@ -3,7 +3,7 @@ import Combine
 import Foundation
 
 /// 系统通知弹到前台时的展示策略：App 开着也照样弹横幅、进通知列表并响铃。
-final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
+final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]

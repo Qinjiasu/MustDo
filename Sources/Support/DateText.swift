@@ -2,7 +2,7 @@ import Foundation
 
 /// 日期、时间与中文星期：全部按本机时区，与 Mini-App 的格式逐字一致。
 enum DateText {
-    static let calendar: Calendar = Calendar.current
+    static var calendar: Calendar { Calendar.current }
 
     static func pad(_ value: Int) -> String {
         value < 10 ? "0\(value)" : "\(value)"
