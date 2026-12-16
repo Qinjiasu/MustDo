@@ -18,9 +18,9 @@
 ## 构建状态
 
 - 工程按 `ios-apps/BillPulse/` 同一套约定生成：`project.yml` + `GENERATE_INFOPLIST_FILE: NO` + `INFOPLIST_FILE: Resources/Info.plist`。
-- `.github/workflows/build.yml` 写好在 `macos-15` 上跑 Release 构建（checkout → `xcodebuild -version` → `brew install xcodegen` → `xcodegen generate` → `xcodebuild build ... CODE_SIGNING_ALLOWED=NO`）。
-- 交付前用 tree-sitter Swift 解析器做了全量语法检查（24 个 `.swift` 文件 0 错误），并逐项核对了 `Info.plist`、`project.yml`、`.storekit`、素材目录、图标通道与音频资源。
-- GitHub Pages：<https://qinjiasu.github.io/MustDo/>、[隐私政策](https://qinjiasu.github.io/MustDo/privacy-policy.html)、[技术支持](https://qinjiasu.github.io/MustDo/support.html)。
+- `.github/workflows/build.yml` 只在本地保留（GitHub App 无 `workflows` 权限，未随库推送）；统一出包走 `ValuesCalc` 的 `release_all.sh` 云端编译链路。
+- 交付前用 tree-sitter Swift 解析器做了全量语法检查（24 个 `.swift` 文件 0 错误），并逐项核对了 `Info.plist`、`project.yml`、`.storekit`、`PrivacyInfo.xcprivacy`、素材目录、图标通道与音频资源。
+- GitHub Pages 已上线（`gh-pages` 分支根目录放 `docs/` 三页 + `.nojekyll`）：<https://qinjiasu.github.io/MustDo/>、[隐私政策](https://qinjiasu.github.io/MustDo/privacy-policy.html)、[技术支持](https://qinjiasu.github.io/MustDo/support.html)，三页实测 `HTTP 200`。
 
 ## 快速开始
 
@@ -54,6 +54,7 @@ MustDo/
 │  ├─ Info.plist                    # 相机 / 相册权限说明
 │  ├─ MustDo.storekit               # 本地内购配置（$0.99 终身，无订阅组）
 │  ├─ AppIcon-1024.png              # 1024×1024 RGB，无 alpha
+│  ├─ PrivacyInfo.xcprivacy         # 隐私清单（UserDefaults 理由 CA92.1，不收集数据）
 │  ├─ Assets.xcassets/              # AppIcon + AccentColor（朱红）
 │  ├─ stamp.wav / alert.wav         # Mini-App 合成公式生成的提示音
 │  ├─ zh-Hans.lproj/InfoPlist.strings
@@ -64,8 +65,8 @@ MustDo/
 │  ├─ Services/                     # MustDoStore / ReminderScheduler / StoreManager / ProofStore / SoundPlayer
 │  ├─ Support/                      # Theme / ColorHex / DateText
 │  └─ Views/                        # ContentView / Home / Item / Proof / Settings / Pro / Common
-├─ docs/                            # GitHub Pages：index / privacy-policy / support
-├─ .github/workflows/build.yml      # macos-15 云端编译（GitHub App 无 workflows 权限，未随库推送）
+├─ docs/                            # GitHub Pages 源文件（已同步到 gh-pages 分支根目录）
+├─ .github/workflows/build.yml      # 本地留存，未推送（缺 workflows 权限）
 └─ APP_STORE_GUIDE.md
 ```
 
@@ -87,7 +88,7 @@ MustDo/
 ## 上架前要做的三件事
 
 1. App Store Connect 建 App（Bundle ID `com.qgg.mustdo`）、非消耗型内购 `com.qgg.mustdo.pro.lifetime`（$0.99，家人共享）——已在 2026-12-16 建好，App ID `6848162808`、内购 ID `6848162815`。
-2. 把 `https://qinjiasu.github.io/MustDo/privacy-policy.html` 与 `https://qinjiasu.github.io/MustDo/support.html` 填进隐私政策网址与技术支持网址（仓库 Settings → Pages，Source 选 `main` 的 `/docs`，已开）。
+2. 把 `https://qinjiasu.github.io/MustDo/privacy-policy.html` 与 `https://qinjiasu.github.io/MustDo/support.html` 填进隐私政策网址与技术支持网址（GitHub Pages 已由 `gh-pages` 分支自动开启，三页 HTTP 200）。
 3. 用开发者账号签名后 Archive 上传，先走 TestFlight 自查，再提交审核（审核备注见 `APP_STORE_GUIDE.md`）。描述文件：`downloads/profiles/mustdo.mobileprovision`（UUID `4af4b84d-3392-40c8-909f-e2cca7961bc4`）。
 
 ## 本地化

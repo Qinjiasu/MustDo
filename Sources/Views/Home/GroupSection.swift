@@ -13,9 +13,17 @@ struct GroupSection: View {
     let onAdd: () -> Void
 
     @EnvironmentObject private var store: MustDoStore
+    @EnvironmentObject private var storeManager: StoreManager
 
     private var doneCount: Int {
         items.filter { store.isChecked($0.id, dayKey: dayKey) }.count
+    }
+
+    /// 免费版只排单次通知，标签也如实显示「1次」；Pro 显示完整连环次数。
+    private func displayConfig(for item: CheckItem) -> ReminderConfig {
+        let raw = store.config(for: item)
+        guard !storeManager.isPro else { return raw }
+        return ReminderConfig(intervalMinutes: raw.intervalMinutes, times: 1, isOn: raw.isOn)
     }
 
     var body: some View {
@@ -42,7 +50,7 @@ struct GroupSection: View {
 
             VStack(spacing: 8) {
                 ForEach(items) { item in
-                    let config = store.config(for: item)
+                    let config = displayConfig(for: item)
                     let checkTime = store.checkTime(item.id, dayKey: dayKey)
                     let proof = store.proofRecord(itemID: item.id, dayKey: dayKey)
                     CheckItemRow(

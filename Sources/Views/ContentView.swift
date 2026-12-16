@@ -415,18 +415,19 @@ struct ContentView: View {
 
     private func presentLater(_ next: HomeSheet) {
         sheet = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
             sheet = next
         }
     }
 
     private func triggerFlash() {
         flash = false
-        DispatchQueue.main.async {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 30_000_000)
             flash = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                flash = false
-            }
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            flash = false
         }
     }
 

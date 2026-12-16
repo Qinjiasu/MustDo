@@ -66,10 +66,6 @@ final class MustDoStore: ObservableObject {
         activeItems.filter { $0.group == group }
     }
 
-    func checks(for dayKey: String) -> [String: Date] {
-        checks[dayKey] ?? [:]
-    }
-
     func checkTime(_ itemID: String, dayKey: String) -> Date? {
         checks[dayKey]?[itemID]
     }

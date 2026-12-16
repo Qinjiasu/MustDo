@@ -125,7 +125,8 @@ struct AddItemSheet: View {
         }
         .background(Theme.card.ignoresSafeArea())
         .onAppear {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 350_000_000)
                 nameFocused = true
             }
         }
