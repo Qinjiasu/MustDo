@@ -1,0 +1,6 @@
+/* English: display name, copyright and permission descriptions */
+"CFBundleDisplayName" = "MustDo";
+"CFBundleName" = "MustDo";
+"NSHumanReadableCopyright" = "© 2026 xiangqin cao";
+"NSCameraUsageDescription" = "MustDo uses the camera only to take a timestamped proof photo for a checklist item. Photos stay on this device and are never uploaded.";
+"NSPhotoLibraryUsageDescription" = "MustDo lets you pick a photo as proof for a checklist item. The photo stays on this device and is never uploaded.";

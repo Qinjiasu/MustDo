@@ -1,0 +1,43 @@
+{
+  "identifier" : "M5T2D9QK",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : true,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "解锁无限自定义核对项、连环高密度本地通知与拍照/水印留证",
+          "displayName" : "MustDo Pro 终身版",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Unlock unlimited custom checks, high-density chained reminders and photo/watermark proof",
+          "displayName" : "MustDo Pro Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.qgg.mustdo.pro.lifetime",
+      "referenceName" : "MustDo Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "zh_CN",
+    "_storefront" : "CHN",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

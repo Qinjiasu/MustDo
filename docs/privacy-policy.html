@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MustDo 隐私政策 · Privacy Policy</title>
+  <style>
+    :root { --ink:#231A12; --muted:#8D7B64; --stamp:#B23226; --brass:#A07A35; --line:#E0D2B9; --paper:#EFE5D4; --card:#FDF9F0; }
+    * { box-sizing:border-box; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif; line-height:1.75; max-width:720px; margin:0 auto; padding:40px 20px 60px; color:var(--ink); background:var(--paper); }
+    h1 { font-family:Georgia,"Songti SC",serif; font-size:26px; font-weight:800; margin:0 0 4px; }
+    h2 { font-size:17px; font-weight:700; margin:30px 0 8px; }
+    .sub { color:var(--muted); font-size:14px; margin:0 0 8px; }
+    p, li { font-size:14.5px; }
+    ul { padding-left:20px; }
+    li { margin:5px 0; }
+    a { color:var(--brass); text-decoration:none; font-weight:600; }
+    code { background:#E6DAC4; border-radius:4px; padding:1px 4px; font-size:13px; }
+    footer { margin-top:36px; font-size:13px; color:#8D7B64; border-top:1px solid var(--line); padding-top:16px; }
+    @media (prefers-color-scheme: dark) {
+      body { background:#14110D; color:#F4ECDD; --muted:#9A8A74; --line:#3A3126; }
+      code { background:#2C251C; }
+    }
+  </style>
+</head>
+<body>
+  <h1>MustDo 隐私政策</h1>
+  <p class="sub">最后更新：2026 年 12 月 16 日 · 适用于 iOS 应用 MustDo</p>
+
+  <p>MustDo 是一款完全在本机运行的强迫症防漏打卡工具。一句话版本：<strong>MustDo 不收集、不上传、不共享你的任何数据。</strong>下面把这句话说清楚。</p>
+
+  <h2>1. 我们不收集什么</h2>
+  <ul>
+    <li>没有账号系统：不需要注册、登录，也不收集姓名、手机号、邮箱。</li>
+    <li>没有分析 SDK：不接入第三方统计、崩溃上报、广告或归因服务。</li>
+    <li>没有广告标识符：不读取 IDFA，不做跨 App 追踪。</li>
+    <li>没有服务器：MustDo 不向我们的服务器发送任何内容，因为我们没有这样的服务器。</li>
+  </ul>
+
+  <h2>2. 存在你手机上的数据</h2>
+  <ul>
+    <li>核对项清单、每项的提醒间隔与次数、已隐藏项与提示音 / 触感设置，保存在应用的本地存储（<code>UserDefaults</code>）里。</li>
+    <li>每天的盖章时间（精确到秒）与近 14 天完成汇总，同样只在本机。</li>
+    <li>拍照凭证与「时间水印凭证」图片保存在应用沙盒的私有目录（<code>Application Support/MustDoProofs</code>）里，不会上传，也不会写入系统相册。</li>
+    <li>Pro 购买状态由 App Store（StoreKit）在你设备上校验，我们看不到你的支付信息。</li>
+    <li>卸载 App 后，这些本地数据会随 App 一起被系统删除。若你开启了整机备份（iCloud 备份或电脑备份），App 数据可能随整机备份一起保存，只能由你在自己的 Apple 账户里访问。</li>
+  </ul>
+
+  <h2>3. 通知</h2>
+  <p>连环提醒由 iOS 的本地通知（<code>UNUserNotificationCenter</code>）在你设备上排定，提醒内容、间隔与次数不经过任何服务器。你随时可以在系统「设置 › 通知 › MustDo」里关掉，或者在 App 的「设置」页看到当前状态。勾选某一项后，这一项的待发通知会自动撤销。</p>
+
+  <h2>4. 相机与相册</h2>
+  <p>只有你在「拍照留证」里主动选择拍照或从相册选图时，MustDo 才会请求使用相机或读取你选中的那一张照片。照片会在本机压缩后保存为核对凭证，<strong>不会上传</strong>；App 不会在后台访问相机或相册。你可以随时在系统「设置 › MustDo」里撤回相机或相册权限，只是之后无法再用对应方式留证。</p>
+
+  <h2>5. 内购</h2>
+  <p>MustDo Pro 是一次性买断的非消耗型内购（产品 ID <code>com.qgg.mustdo.pro.lifetime</code>，国区 ¥8.00 / 美区 $0.99）。支付由 Apple 通过 App Store 处理，我们看不到你的支付卡信息；购买凭据由 StoreKit 在你的设备上校验，可在付费墙或设置页点「恢复购买」找回。</p>
+
+  <h2>6. 网络与第三方</h2>
+  <p>应用本体不发起任何网络请求，不加载远程脚本或图片。你在「设置」「页脚」里点击 <a href="https://x.com/Qgg1688">@Qgg1688</a>、隐私政策、技术支持时，页面会在系统提供的 Safari 视图中打开，这些网站有自己的隐私政策。</p>
+
+  <h2>7. 导出与分享</h2>
+  <p>「导出今天的打卡记录」在设备本地生成一段纯文本，<strong>不会上传</strong>；只有在你点击分享后，系统面板把它交给你选择的目标（文件、邮件、备忘录等）。发到哪里由你决定。文本里包含今天的核对项名称、盖章时间与是否留证，分享前请留意。</p>
+
+  <h2>8. 权限</h2>
+  <p>MustDo 只在你主动使用时申请以下可选权限：通知（连环提醒）、相机（拍照留证）、相册选图（从相册选一张照片留证）。不申请麦克风、通讯录、位置或跟踪权限。</p>
+
+  <h2>9. 儿童隐私</h2>
+  <p>MustDo 不收集任何人的数据，因此也不收集儿童的数据。应用分级为 4+。</p>
+
+  <h2>10. 你的选择</h2>
+  <ul>
+    <li>删除某张凭证：点开凭证 › 底部「删除凭证」。</li>
+    <li>撤销某一项的确认：点那一项左侧的朱红印章 ›「撤销」。</li>
+    <li>清掉今天：设置 › 今日记录 › 一键重置今日状态。</li>
+    <li>关掉提醒：系统「设置 › 通知」或 App 内「设置 › 系统通知」。</li>
+    <li>完全移除：卸载 MustDo 即可，所有本地打卡记录与凭证一起删除。</li>
+  </ul>
+
+  <h2>11. 政策更新</h2>
+  <p>若未来版本引入会改变上述行为的功能（例如可选的 iCloud 同步），我们会在应用内明确提示，并在此之前更新本页面。</p>
+
+  <h2>12. 联系我们</h2>
+  <p>任何隐私相关的问题：<a href="mailto:gegesuiyuan@gmail.com">gegesuiyuan@gmail.com</a>，或通过 X 私信 <a href="https://x.com/Qgg1688">@Qgg1688</a>。</p>
+
+  <footer>© 2026 xiangqin cao · <a href="index.html">返回首页</a> · <a href="support.html">技术支持</a></footer>
+</body>
+</html>
