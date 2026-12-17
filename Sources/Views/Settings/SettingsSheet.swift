@@ -121,6 +121,14 @@ struct SettingsSheet: View {
 
                 sectionLabel("关于")
                 VStack(spacing: 8) {
+                    ShareLink(item: shareText) {
+                        OptionRowLabel(icon: "square.and.arrow.up",
+                                       title: "分享给朋友",
+                                       detail: "带上 MustDo 介绍、官网与 𝕏 @Qgg1688，直接发出去",
+                                       tint: Theme.brass)
+                    }
+                    .buttonStyle(.plain)
+
                     HStack(spacing: 10) {
                         Button {
                             openLink("https://qinjiasu.github.io/MustDo/privacy-policy.html")
@@ -335,6 +343,11 @@ struct SettingsSheet: View {
         .padding(.vertical, 11)
         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card2))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.rule, lineWidth: 1))
+    }
+
+    /// 「分享给朋友」发出去的整段介绍：官网与 𝕏 入口都在里面。
+    private var shareText: String {
+        "MustDo · 强迫症防漏打卡：点一下就盖时间章，出门后不用再回去看。还能设固定 21 天的周期闹钟（换滤芯、浇花、对账、体检都不再靠记），按日期循环，大小月和闰年不会跑偏。\n¥8.00 / $0.99 一次买断 · 零后端 · 零账号 · 数据只在本机\nhttps://qinjiasu.github.io/MustDo/\n𝕏 @Qgg1688"
     }
 
     private var versionText: String {
