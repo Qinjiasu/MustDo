@@ -11,6 +11,7 @@ struct SettingsSheet: View {
     @EnvironmentObject private var store: MustDoStore
     @EnvironmentObject private var storeManager: StoreManager
     @EnvironmentObject private var scheduler: ReminderScheduler
+    @EnvironmentObject private var appearance: AppearanceStore
     @Environment(\.openURL) private var openURL
 
     @State private var showResetConfirm = false
@@ -39,6 +40,37 @@ struct SettingsSheet: View {
                           detail: "提示音 + 触感，试一下效果") {
                     store.playPreviewFeedback()
                     onPreview()
+                }
+
+                sectionLabel("外观")
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) {
+                        ForEach(AppAppearance.allCases) { option in
+                            Button {
+                                appearance.set(option)
+                            } label: {
+                                VStack(spacing: 4) {
+                                    Image(systemName: option.symbol)
+                                        .font(.system(size: 14, weight: .semibold))
+                                    Text(option.title)
+                                        .font(.system(size: 11.5, weight: .medium))
+                                }
+                                .foregroundStyle(appearance.mode == option ? Color.white : Theme.ink2)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(RoundedRectangle(cornerRadius: 12)
+                                    .fill(appearance.mode == option ? Theme.seal : Theme.card2))
+                                .overlay(RoundedRectangle(cornerRadius: 12)
+                                    .stroke(appearance.mode == option ? Color.clear : Theme.rule, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(appearance.mode == option ? [.isSelected] : [])
+                        }
+                    }
+                    Text("顶栏右上角的太阳 / 月亮也是一键切换；选「跟随系统」就跟着 iPhone 的深浅色走。")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 sectionLabel("系统通知")

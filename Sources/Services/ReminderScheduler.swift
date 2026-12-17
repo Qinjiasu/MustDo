@@ -97,7 +97,10 @@ final class ReminderScheduler: ObservableObject {
     // MARK: - 计划
 
     /// 纯函数：根据当前未确认项排出通知计划。
-    nonisolated static func plan(items: [ReminderPlanItem], isPro: Bool, dayKey: String, now: Date) -> [PlannedAlert] {
+    ///
+    /// `reservedForCycle` 是给周期闹钟留出的待发额度（有开启的周期闹钟时为 `ReminderValues.cycleReserve`），
+    /// 两边合计不超过 `ReminderValues.maxPending`。
+    nonisolated static func plan(items: [ReminderPlanItem], isPro: Bool, dayKey: String, now: Date, reservedForCycle: Int = 0) -> [PlannedAlert] {
         var finite: [PlannedAlert] = []
         var repeating: [PlannedAlert] = []
 
@@ -140,7 +143,7 @@ final class ReminderScheduler: ObservableObject {
         }
 
         finite.sort { $0.fireDate < $1.fireDate }
-        let room = max(0, ReminderValues.maxPending - repeating.count)
+        let room = max(0, ReminderValues.maxPending - repeating.count - max(0, reservedForCycle))
         return repeating + Array(finite.prefix(room))
     }
 
@@ -148,7 +151,7 @@ final class ReminderScheduler: ObservableObject {
 
     /// 开启连环提醒。先把旧的通知全撤掉，再按当前未确认项重新排定。
     @discardableResult
-    func start(items: [ReminderPlanItem], isPro: Bool, dayKey: String, now: Date = Date()) async -> Bool {
+    func start(items: [ReminderPlanItem], isPro: Bool, dayKey: String, now: Date = Date(), reservedForCycle: Int = 0) async -> Bool {
         await refreshStatus()
         if status == .notDetermined {
             _ = await requestAuthorization()
@@ -157,7 +160,7 @@ final class ReminderScheduler: ObservableObject {
 
         await cancelAllMine()
 
-        let alerts = Self.plan(items: items, isPro: isPro, dayKey: dayKey, now: now)
+        let alerts = Self.plan(items: items, isPro: isPro, dayKey: dayKey, now: now, reservedForCycle: reservedForCycle)
         guard !alerts.isEmpty else {
             scheduledCount = 0
             isActive = false

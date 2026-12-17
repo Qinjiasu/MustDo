@@ -9,6 +9,8 @@ enum HomeSheet: Identifiable {
     case item(String)
     case proof(itemID: String, viewer: Bool)
     case paywall(String)
+    /// 新建（nil）或编辑某个周期闹钟。
+    case cycleEditor(String?)
 
     var id: String {
         switch self {
@@ -22,6 +24,8 @@ enum HomeSheet: Identifiable {
             return "proof-\(itemID)-\(viewer ? "v" : "p")"
         case .paywall(let reason):
             return "paywall-\(reason)"
+        case .cycleEditor(let id):
+            return "cycle-\(id ?? "new")"
         }
     }
 }
@@ -37,7 +41,11 @@ struct ContentView: View {
     @EnvironmentObject private var store: MustDoStore
     @EnvironmentObject private var storeManager: StoreManager
     @EnvironmentObject private var scheduler: ReminderScheduler
+    @EnvironmentObject private var cycleStore: CycleAlarmStore
+    @EnvironmentObject private var cycleScheduler: CycleAlarmScheduler
+    @EnvironmentObject private var appearance: AppearanceStore
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openURL) private var openURL
 
     @State private var dayKey: String = DateText.dayKey(Date())
@@ -45,6 +53,7 @@ struct ContentView: View {
     @State private var undoTarget: UndoTarget? = nil
     @State private var showDeniedAlert = false
     @State private var flash = false
+    @State private var tab: HomeTab = .check
 
     var body: some View {
         ZStack {
@@ -54,30 +63,45 @@ struct ContentView: View {
                 LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                     Section {
                         VStack(spacing: 0) {
-                            HeroTagCard(dayKey: dayKey,
-                                        date: dayDate,
-                                        done: store.doneCount(dayKey: dayKey),
-                                        total: store.totalCount(),
-                                        streak: store.streak(dayKey: dayKey),
-                                        days: store.days)
+                            if tab == .check {
+                                HeroTagCard(dayKey: dayKey,
+                                            date: dayDate,
+                                            done: store.doneCount(dayKey: dayKey),
+                                            total: store.totalCount(),
+                                            streak: store.streak(dayKey: dayKey),
+                                            days: store.days)
 
-                            if scheduler.isActive {
-                                RemindBanner(scheduledCount: scheduler.scheduledCount,
-                                             remaining: remainingCount) {
-                                    stopReminding()
+                                if scheduler.isActive {
+                                    RemindBanner(scheduledCount: scheduler.scheduledCount,
+                                                 remaining: remainingCount) {
+                                        stopReminding()
+                                    }
+                                    .padding(.top, 12)
                                 }
-                                .padding(.top, 12)
-                            }
 
-                            groupsSection
-                                .padding(.top, 16)
+                                groupsSection
+                                    .padding(.top, 16)
+                            } else {
+                                CycleSection(alarms: cycleStore.sortedAlarms,
+                                             enabledCount: cycleStore.enabledCount,
+                                             soonest: cycleStore.soonest(),
+                                             scheduledCount: cycleScheduler.scheduledCount,
+                                             hint: cycleScheduler.hint,
+                                             onAdd: { presentCycleEditor(nil) },
+                                             onEdit: { presentCycleEditor($0.id) },
+                                             onToggle: { handleCycleToggle($0) },
+                                             onConfirm: { handleCycleConfirm($0) },
+                                             onUndo: { handleCycleUndo($0) },
+                                             onPreview: { handleCyclePreview($0) })
+                                    .padding(.top, 4)
+                            }
 
                             XFooter()
                         }
                         .padding(.horizontal, 14)
                         .padding(.bottom, 16)
                     } header: {
-                        topBar
+                        header
                     }
                 }
             }
@@ -135,6 +159,27 @@ struct ContentView: View {
 
     // MARK: - 顶栏
 
+    private var header: some View {
+        VStack(spacing: 9) {
+            topBar
+            HomeTabBar(tab: $tab, alarmCount: cycleStore.alarms.count)
+                .padding(.horizontal, 16)
+        }
+        .padding(.bottom, 10)
+        .background(
+            Theme.paper
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [Theme.paper.opacity(0), Theme.paper],
+                                   startPoint: .top,
+                                   endPoint: .bottom)
+                        .frame(height: 14)
+                        .offset(y: 14)
+                        .allowsHitTesting(false)
+                }
+                .ignoresSafeArea(edges: .top)
+        )
+    }
+
     private var topBar: some View {
         HStack(spacing: 10) {
             HStack(spacing: 9) {
@@ -180,6 +225,19 @@ struct ContentView: View {
             .accessibilityLabel("X @Qgg1688")
 
             Button {
+                appearance.toggle(from: colorScheme)
+            } label: {
+                Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Theme.ink2)
+                    .frame(width: 34, height: 34)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.rule, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(colorScheme == .dark ? "切换到白天模式" : "切换到夜间模式")
+
+            Button {
                 sheet = .settings
             } label: {
                 Image(systemName: "gearshape")
@@ -194,19 +252,7 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
-        .padding(.bottom, 10)
-        .background(
-            Theme.paper
-                .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [Theme.paper.opacity(0), Theme.paper],
-                                   startPoint: .top,
-                                   endPoint: .bottom)
-                        .frame(height: 14)
-                        .offset(y: 14)
-                        .allowsHitTesting(false)
-                }
-                .ignoresSafeArea(edges: .top)
-        )
+        .padding(.bottom, 4)
     }
 
     // MARK: - 分组
@@ -235,11 +281,21 @@ struct ContentView: View {
     // MARK: - 底栏与浮层
 
     private var dockBar: some View {
-        DockBar(done: store.doneCount(dayKey: dayKey),
-                total: store.totalCount(),
-                isReminding: scheduler.isActive,
-                allDone: store.allDone(dayKey: dayKey)) {
-            handlePrimaryRemind()
+        Group {
+            if tab == .check {
+                DockBar(done: store.doneCount(dayKey: dayKey),
+                        total: store.totalCount(),
+                        isReminding: scheduler.isActive,
+                        allDone: store.allDone(dayKey: dayKey)) {
+                    handlePrimaryRemind()
+                }
+            } else {
+                CycleDockBar(alarmCount: cycleStore.alarms.count,
+                             enabledCount: cycleStore.enabledCount,
+                             scheduledCount: cycleScheduler.scheduledCount) {
+                    presentCycleEditor(nil)
+                }
+            }
         }
     }
 
@@ -309,6 +365,14 @@ struct ContentView: View {
                 .presentationDragIndicator(.visible)
         case .paywall(let reason):
             ProPaywallView(reason: reason)
+                .presentationDragIndicator(.visible)
+        case .cycleEditor(let id):
+            CycleAlarmEditorSheet(editing: id.flatMap { cycleStore.alarm(id: $0) },
+                                  onClose: { sheet = nil },
+                                  onSaved: { saved in handleCycleSaved(saved) },
+                                  onDeleted: { deleted in handleCycleDeleted(deleted) },
+                                  onPaywall: { reason in presentLater(.paywall(reason)) })
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
     }
@@ -399,7 +463,10 @@ struct ContentView: View {
         }
 
         Task {
-            let started = await scheduler.start(items: planItems, isPro: storeManager.isPro, dayKey: dayKey)
+            let started = await scheduler.start(items: planItems,
+                                                isPro: storeManager.isPro,
+                                                dayKey: dayKey,
+                                                reservedForCycle: cycleStore.hasEnabledAlarm ? ReminderValues.cycleReserve : 0)
             if started {
                 let prefix = storeManager.isPro ? "连环提醒已开启" : "已开启单次提醒（升级 Pro 可连环高密度提醒）"
                 store.postNotice("\(prefix) · 已排定 \(scheduler.scheduledCount) 条系统通知")
@@ -419,6 +486,86 @@ struct ContentView: View {
             try? await Task.sleep(nanoseconds: 450_000_000)
             sheet = next
         }
+    }
+
+    // MARK: - 周期闹钟
+
+    private func presentCycleEditor(_ id: String?) {
+        if let id {
+            guard cycleStore.alarm(id: id) != nil else { return }
+            sheet = .cycleEditor(id)
+            return
+        }
+        if !storeManager.isPro && cycleStore.alarms.count >= ReminderValues.freeCycleAlarmLimit {
+            presentLater(.paywall("解锁更多周期闹钟"))
+        } else {
+            sheet = .cycleEditor(nil)
+        }
+    }
+
+    private func handleCycleSaved(_ alarm: CycleAlarm) {
+        sheet = nil
+        store.playStampFeedback()
+        let next = alarm.nextOccurrence()
+        let tail = next.map { " · 下次 \(DateText.dayKey($0.fireDate)) \(DateText.weekdayCN($0.fireDate)) \(alarm.timeText)" } ?? ""
+        store.postNotice("已保存「\(alarm.title)」· \(alarm.intervalText)\(tail)")
+        refreshCycleSchedule()
+    }
+
+    private func handleCycleDeleted(_ alarm: CycleAlarm) {
+        sheet = nil
+        store.postNotice("已删除「\(alarm.title)」")
+        Task {
+            await cycleScheduler.cancelAlarm(alarm.id)
+            await scheduleCycleAlarms()
+        }
+    }
+
+    private func handleCycleToggle(_ alarm: CycleAlarm) {
+        let turningOn = !alarm.isEnabled
+        cycleStore.setEnabled(turningOn, id: alarm.id)
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+        store.postNotice(turningOn ? "已开启「\(alarm.title)」" : "已暂停「\(alarm.title)」")
+        refreshCycleSchedule()
+    }
+
+    private func handleCycleConfirm(_ alarm: CycleAlarm) {
+        guard let confirmed = cycleStore.confirmNext(id: alarm.id) else {
+            store.postNotice("这个闹钟没有可确认的期")
+            return
+        }
+        store.playStampFeedback()
+        let key = confirmed.dayKey
+        let refreshed = cycleStore.alarm(id: alarm.id)
+        let next = refreshed?.nextOccurrence()
+        let tail = next.map { "下次 \(DateText.dayKey($0.fireDate))" } ?? "没有下一期"
+        store.postNotice("已确认 \(key) 期 · \(tail)")
+        triggerFlash()
+        Task {
+            await cycleScheduler.cancelAlarm(alarm.id)
+            await scheduleCycleAlarms()
+        }
+    }
+
+    private func handleCycleUndo(_ alarm: CycleAlarm) {
+        guard let key = cycleStore.undoLastConfirmation(id: alarm.id) else { return }
+        store.postNotice("已撤销 \(key) 期的确认")
+        refreshCycleSchedule()
+    }
+
+    private func handleCyclePreview(_ alarm: CycleAlarm) {
+        store.playPreviewFeedback()
+        triggerFlash()
+        store.postNotice("「\(alarm.title)」闹钟铃声 · 正式提醒同样是这个声音")
+    }
+
+    private func scheduleCycleAlarms() async {
+        _ = await cycleScheduler.schedule(alarms: cycleStore.alarms)
+    }
+
+    private func refreshCycleSchedule() {
+        Task { await scheduleCycleAlarms() }
     }
 
     private func triggerFlash() {
@@ -442,6 +589,7 @@ struct ContentView: View {
         await scheduler.refreshStatus()
         await scheduler.refreshPendingState(activeDayKey: dayKey)
         await storeManager.updatePurchasedStatus()
+        await scheduleCycleAlarms()
     }
 
     private func handleBecameActive() {
@@ -449,6 +597,7 @@ struct ContentView: View {
         Task {
             await scheduler.refreshStatus()
             await scheduler.refreshPendingState(activeDayKey: dayKey)
+            await scheduleCycleAlarms()
         }
     }
 
@@ -460,6 +609,7 @@ struct ContentView: View {
         store.postNotice("新的一天，清单已重新打开")
         Task {
             await scheduler.stopAll()
+            await scheduleCycleAlarms()
         }
     }
 

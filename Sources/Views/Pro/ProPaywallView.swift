@@ -42,6 +42,12 @@ struct ProPaywallView: View {
                     featureRow(icon: "camera.viewfinder",
                                title: "拍照 / 水印留证",
                                detail: "拍一张或生成带时间章的凭证图，只存在这台设备")
+                    featureRow(icon: "calendar.badge.clock",
+                               title: "不限个数的周期闹钟",
+                               detail: "固定 21 天（也可 7 / 14 / 30 或任意天数）按日期循环，免费版可建 \(ReminderValues.freeCycleAlarmLimit) 个")
+                    featureRow(icon: "circle.lefthalf.filled",
+                               title: "白天 / 晚上一键切换",
+                               detail: "顶栏太阳 / 月亮按钮，也可以在设置里选跟随系统、白天或晚上")
                     featureRow(icon: "infinity",
                                title: "一次买断 · 支持家人共享",
                                detail: "后续版本不再收费，不是订阅")

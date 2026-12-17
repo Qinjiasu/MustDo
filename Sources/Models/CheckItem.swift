@@ -92,6 +92,10 @@ enum ReminderValues {
     static let times = [3, 5, 10, 0]
     /// iOS 每个 App 最多 64 条待发本地通知，留一点余量排 60 条。
     static let maxPending = 60
+    /// 周期闹钟最多占多少条待发通知；剩下的额度留给打卡连环提醒。
+    static let cycleReserve = 24
+    /// 免费版最多能建几个周期闹钟。
+    static let freeCycleAlarmLimit = 1
     /// 免费版最多能自定义几项。
     static let freeCustomLimit = 2
     static let nameLimit = 18
